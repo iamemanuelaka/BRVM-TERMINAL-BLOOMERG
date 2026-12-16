@@ -28,6 +28,7 @@ class MarketManager {
           cap: t.market_cap ? (t.market_cap / 1e9).toFixed(1) : (t.cap_mrds || 0),
           per: t.trailing_pe ? t.trailing_pe.toFixed(1) + 'x' : 'N/A',
           beta: t.beta || 1.0,
+          currency: t.currency || 'XOF',
           source: t.source || 'yahoo' // 'brvm' ou 'yahoo'
         }));
         console.log(`[Market] ✓ ${this.stocks.length} tickers chargés`);

@@ -4,6 +4,7 @@ from pydantic import BaseModel
 import yfinance as yf
 import pandas as pd
 import numpy as np
+from ..services.data_fetcher import is_brvm
 
 router = APIRouter(prefix="/api/v1/backtest", tags=["backtest"])
 
@@ -17,6 +18,9 @@ class BacktestRequest(BaseModel):
 
 @router.post("/run")
 async def run_backtest(req: BacktestRequest):
+    # Yahoo ne cote pas la BRVM : un symbole BRVM y désignerait une autre action
+    if is_brvm(req.symbol):
+        raise HTTPException(status_code=400, detail="Backtest indisponible pour les titres BRVM (pas d'historique Yahoo)")
     try:
         # 1. Récupérer les données (Yahoo Finance pour l'historique riche)
         ticker = yf.Ticker(req.symbol)
