@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from typing import List, Optional
-from ..services.data_fetcher import DataFetcher
+from ..services.data_fetcher import DataFetcher, GLOBAL_TICKERS
 
 router = APIRouter(prefix="/api/v1/market", tags=["market"])
 
@@ -13,20 +13,10 @@ async def shutdown_event():
 
 @router.get("/tickers")
 async def list_tickers():
-    """Récupère la liste des tickers (BRVM en priorité, avec fallback)."""
-    # 1. Essayer de scraper la BRVM en direct
+    """Titres BRVM (brvm.org, différé 15 min) puis marchés internationaux (Yahoo Finance)."""
     brvm_data = await fetcher.fetch_brvm_tickers()
-    if brvm_data:
-        return brvm_data
-    
-    # 2. Fallback sur une liste statique enrichie via Yahoo
-    fallback_symbols = ['SNTS', 'ETIT', 'SIBC', 'BOAB', 'PALC', 'ORAC', 'TTLC', 'AAPL', '^GSPC', 'EURUSD=X']
-    results = []
-    for sym in fallback_symbols:
-        info = await fetcher.get_ticker_info(sym)
-        if info:
-            results.append(info)
-    return results
+    global_data = [q for q in (fetcher.fetch_yahoo_quote(s) for s in GLOBAL_TICKERS) if q]
+    return brvm_data + global_data
 
 @router.get("/{symbol}/ohlcv")
 async def get_ohlcv(

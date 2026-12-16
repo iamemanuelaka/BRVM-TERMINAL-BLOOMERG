@@ -129,7 +129,7 @@ class BRVMClient {
   }
 
   async getOHLCV(symbol, limit = 365) {
-    return this.request(`/market/${symbol}/ohlcv?limit=${limit}`);
+    return this.request(`/market/${encodeURIComponent(symbol)}/ohlcv?days=${limit}`);
   }
 
   async searchTickers(query) {
